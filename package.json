@@ -1,0 +1,24 @@
+{
+  "name": "reality-compiler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reality Compiler — Build it. Break it. Prove it. A requirement-to-proof engineering compiler.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "build": "npm run build --workspace apps/web && npm run typecheck --workspace apps/api",
+    "typecheck": "npm run typecheck --workspace apps/api",
+    "start:api": "npm run start --workspace apps/api",
+    "start:web": "npm run start --workspace apps/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}
