@@ -1,3 +1,3 @@
 [submodule "github-clone"]
 	path = github-clone
-	url = git@github-naumannaikwade:naumannaikwade/github-clone.git
+	url = https://github.com/naumannaikwade/Github-Clone.git
