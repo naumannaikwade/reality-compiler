@@ -17,6 +17,7 @@ import {
 import { deterministicArchitecture, deterministicSpec } from '../compiler/deterministic';
 import { mapImpact as mapImpactDeterministic } from '../impact/mapper';
 import { generateTests as generateTestsDeterministic } from '../verification/engine';
+import { groundArchitecture, groundImpact } from './grounding';
 
 export interface AiResult<T> {
   data: T;
@@ -76,13 +77,15 @@ export async function compileSpec(requirement: string, repo: RepoContext): Promi
 // ---------------------------------------------------------------------------
 
 export async function generateArchitecture(spec: RequirementSpec, repo: RepoContext): Promise<AiResult<Architecture>> {
-  return runModelCall(
+  const res = await runModelCall<Architecture>(
     'architecture',
     ARCH_SYSTEM,
     `Specification:\n${JSON.stringify(spec)}\n\nRepository evidence (only these files may be referenced):\n${boundedRepoSummary(repo)}`,
     ArchSchema,
     () => deterministicArchitecture(spec, repo),
   );
+  // Grounding pass: only real, plausibly-typed files survive on components.
+  return { data: groundArchitecture(res.data, repo), source: res.source };
 }
 
 // ---------------------------------------------------------------------------
@@ -94,13 +97,16 @@ export async function mapImpact(
   architecture: Architecture,
   repo: RepoContext,
 ): Promise<AiResult<ImpactAnalysis>> {
-  return runModelCall(
+  const res = await runModelCall<ImpactAnalysis>(
     'impact',
     IMPACT_SYSTEM,
     `Specification:\n${JSON.stringify(spec)}\n\nArchitecture:\n${JSON.stringify(architecture)}\n\nRepository evidence:\n${boundedRepoSummary(repo)}`,
     ImpactSchema,
     () => mapImpactDeterministic(spec, architecture, repo),
   );
+  // Grounding pass: modify/test entries must reference real files; drop
+  // implausible kind references (e.g. utils) that models tend to hallucinate.
+  return { data: groundImpact(res.data, repo), source: res.source };
 }
 
 // ---------------------------------------------------------------------------
@@ -112,13 +118,15 @@ export async function generateTests(
   architecture: Architecture,
   repo: RepoContext,
 ): Promise<AiResult<TestCase[]>> {
-  return runModelCall(
+  // The API uses JSON-object mode, so the model returns {"tests": [...]}.
+  const res = await runModelCall<{ tests: TestCase[] }>(
     'tests',
     TESTS_SYSTEM,
     `Specification:\n${JSON.stringify(spec)}\n\nArchitecture:\n${JSON.stringify({ components: architecture.components.map((c) => ({ id: c.id, name: c.name, type: c.type, purpose: c.purpose })), flow: architecture.flow })}\n\nTarget test directory is under the backend root (e.g. <backend>/test).`,
     TestsSchema,
-    () => generateTestsDeterministic(spec, architecture, repo),
+    () => ({ tests: generateTestsDeterministic(spec, architecture, repo) }),
   );
+  return { data: res.data.tests, source: res.source };
 }
 
 // ---------------------------------------------------------------------------

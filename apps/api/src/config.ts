@@ -21,7 +21,7 @@ export const env = {
   targetRepoPath: process.env.TARGET_REPO_PATH?.trim() || defaultTarget,
   featherlessApiKey: process.env.FEATHERLESS_API_KEY?.trim() ?? '',
   featherlessBaseUrl: (process.env.FEATHERLESS_BASE_URL ?? 'https://api.featherless.ai/v1').replace(/\/$/, ''),
-  featherlessModel: process.env.FEATHERLESS_MODEL ?? 'meta-llama/Llama-3.3-70B-Instruct',
+  featherlessModel: process.env.FEATHERLESS_MODEL ?? 'Qwen/Qwen2.5-72B-Instruct',
   forceDeterministic: (process.env.FORCE_DETERMINISTIC ?? 'false') === 'true',
   featherlessMaxTokens: Number(process.env.FEATHERLESS_MAX_TOKENS ?? 2048),
   featherlessTimeoutMs: Number(process.env.FEATHERLESS_TIMEOUT_MS ?? 90000),

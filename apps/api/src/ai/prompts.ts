@@ -102,18 +102,22 @@ export const ImpactSchema = z.object({
 });
 
 export const TestsSchema = z
-  .array(
-    z.object({
-      id: z.string().default(''),
-      name: z.string().default(''),
-      type: z.enum(['unit', 'integration', 'acceptance']).default('unit'),
-      scenario: z.string().default(''),
-      acceptanceCriteria: z.array(z.string()).default([]),
-      expected: z.string().default(''),
-      file: z.string().default(''),
-    }),
-  )
-  .default([]);
+  .object({
+    tests: z
+      .array(
+        z.object({
+          id: z.string().default(''),
+          name: z.string().default(''),
+          type: z.enum(['unit', 'integration', 'acceptance']).default('unit'),
+          scenario: z.string().default(''),
+          acceptanceCriteria: z.array(z.string()).default([]),
+          expected: z.string().default(''),
+          file: z.string().default(''),
+        }),
+      )
+      .default([]),
+  })
+  .default({ tests: [] });
 
 export const RiskSchema = z.object({
   risks: z.array(z.string()).default([]),
@@ -137,6 +141,9 @@ Given a specification and repository context, produce a system design as strict 
 You may ONLY reference repository files that appear in the provided evidence. If the repository does not contain a needed file,
 leave its "files" array empty (that indicates a NEW file to create) — never invent a path.
 If the repository evidence is insufficient, say so in "assumptions" rather than fabricating files or services.
+CRITICAL RULE: If the specification requires deduplication or idempotency (words like duplicate, idempotent, once, at most once, prevent duplicates, exactly once),
+you MUST include a dedicated idempotency/dedup store component (type "store", e.g. "Idempotency Store") and it MUST appear in the flow.
+Also include the event source, a processor, any delivery service, and a persistence store.
 Respond with JSON only matching:
 {"components":[{"id":"...","name":"...","type":"event|processor|service|store|api|external","purpose":"...","inputs":[],"outputs":[],"files":[],"risks":[]}],"dependencies":[{"from":"id","to":"id","label":"..."}],"apis":[{"method":"...","path":"...","description":"...","componentId":"...","existing":false}],"dataModel":[{"name":"...","fields":[{"name":"...","type":"...","unique":false}],"notes":"...","existing":false}],"events":[{"name":"...","producer":"...","consumer":"...","payload":"..."}],"flow":["id","id"],"risks":[],"assumptions":[]}`;
 
@@ -155,11 +162,11 @@ Respond with JSON only matching:
 {"affectedModules":["..."],"files":[{"path":"...","module":"...","change":"modify|create|test","reason":"...","existing":false}],"changeOrder":["..."],"riskLevel":"LOW|MEDIUM|HIGH","riskScore":40,"traceability":[{"requirement":"...","component":"...","module":"...","file":"..."}],"retryIdempotency":[{"concern":"...","mitigation":"...","status":"PASS|WARN|FAIL"}]}`;
 
 export const TESTS_SYSTEM = `You are the Verification Generator in Reality Compiler.
-Given a specification and architecture, produce a JSON array of test cases.
+Given a specification and architecture, produce a JSON object with a "tests" array of test cases.
 Cover at minimum: the happy path, the duplicate/idempotency scenario (if required), and retry after failure.
 Each test maps to acceptance criteria by exact string from the specification.
 Respond with JSON only matching:
-[{"id":"T1","name":"...","type":"unit|integration|acceptance","scenario":"...","acceptanceCriteria":["..."],"expected":"...","file":"path/to/test"}]`;
+{"tests":[{"id":"T1","name":"...","type":"unit|integration|acceptance","scenario":"...","acceptanceCriteria":["..."],"expected":"...","file":"path/to/test"}]}`;
 
 export const RISK_SYSTEM = `You are the Risk Analyst in Reality Compiler.
 Given a specification and architecture, identify the most important failure risks and the key assumptions the design relies on.

@@ -52,7 +52,14 @@ step (before switching contexts).
 Goal: make the LLM the **primary** path for the whole compile chain (5-call
 pipeline), keeping the deterministic implementations as fallback only.
 
-Status: **code complete, awaiting smoke test + push.**
+Status: **VERIFIED with meta-llama/Llama-3.3-70B-Instruct** — all 5 pipeline
+steps report `[model]`, 5/5 verification checks pass, ~97s per compile.
+Fixes made during testing:
+- `ai/grounding.ts` — deterministic grounding pass: component files are
+  filtered to existing files with plausible kinds (killed a hallucinated
+  `utils/jwt.js` mapping); impact modify/test entries must reference real files.
+- Tests call: model returns `{"tests": [...]}` wrapper (API is in
+  `json_object` mode, which cannot emit a bare array).
 
 Done on this branch:
 - `ai/prompts.ts` — 5 prompts + Zod schemas (spec, architecture, impact, tests,
