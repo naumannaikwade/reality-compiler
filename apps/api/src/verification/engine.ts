@@ -8,7 +8,7 @@ import type {
 } from '../contracts';
 import { deriveBackendRoot, isStarNotification } from '../compiler/deterministic';
 
-function generateTests(spec: RequirementSpec, architecture: Architecture, repo: RepoContext): TestCase[] {
+export function generateTests(spec: RequirementSpec, architecture: Architecture, repo: RepoContext): TestCase[] {
   const backendRoot = deriveBackendRoot(repo);
   const acs = spec.acceptanceCriteria;
   const tests: TestCase[] = [];
@@ -83,7 +83,12 @@ function generateTests(spec: RequirementSpec, architecture: Architecture, repo: 
   return tests;
 }
 
-export function runVerification(spec: RequirementSpec, architecture: Architecture, repo: RepoContext): VerificationResult {
+export function runVerification(
+  spec: RequirementSpec,
+  architecture: Architecture,
+  repo: RepoContext,
+  tests?: TestCase[],
+): VerificationResult {
   const checks: VerificationCheck[] = [];
 
   // 1. Schema validity
@@ -136,10 +141,10 @@ export function runVerification(spec: RequirementSpec, architecture: Architectur
   });
 
   // 5. Acceptance criteria mapped to tests
-  const tests = generateTests(spec, architecture, repo);
+  const effectiveTests = tests ?? generateTests(spec, architecture, repo);
   const acs = spec.acceptanceCriteria;
   const covered = new Set<number>();
-  for (const t of tests) {
+  for (const t of effectiveTests) {
     t.acceptanceCriteria.forEach((a) => {
       const idx = acs.indexOf(a);
       if (idx !== -1) covered.add(idx);
@@ -152,13 +157,13 @@ export function runVerification(spec: RequirementSpec, architecture: Architectur
     detail: `${covered.size}/${acs.length} acceptance criteria are covered by generated tests`,
   });
 
-  const criticalScenarios = tests.filter((t) => /duplicate|retry|idempoten|failure/i.test(t.name + t.scenario)).length;
+  const criticalScenarios = effectiveTests.filter((t) => /duplicate|retry|idempoten|failure/i.test(t.name + t.scenario)).length;
 
   return {
     checks,
-    tests,
+    tests: effectiveTests,
     coverage: {
-      totalTests: tests.length,
+      totalTests: effectiveTests.length,
       acceptanceCriteria: acs.length,
       acceptanceCovered: covered.size,
       criticalScenariosCovered: criticalScenarios,

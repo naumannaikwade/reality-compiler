@@ -25,10 +25,10 @@ export async function chatCompletion(messages: ChatMessage[], jsonMode = true): 
       model: env.featherlessModel,
       messages,
       temperature: 0.2,
-      max_tokens: 2048,
+      max_tokens: env.featherlessMaxTokens,
       ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(env.featherlessTimeoutMs),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');
