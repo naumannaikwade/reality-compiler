@@ -12,6 +12,14 @@ production does.
 
 ---
 
+## Live Demo
+
+- **Frontend**: https://reality-compiler-by-nauman.vercel.app
+- **Backend**: https://reality-compiler-api.onrender.com
+- **Video Walkthrough**: https://vimeo.com/1218620051?fl=pl&fe=sh
+
+---
+
 ## The problem
 
 Developers can generate software quickly, but they still lack a fast, visual,
